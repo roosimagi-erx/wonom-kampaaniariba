@@ -36,7 +36,7 @@ class WKR_Updater {
 		add_filter( 'site_transient_update_plugins', array( __CLASS__, 'inject_cached' ) );
 		add_filter( 'plugins_api', array( __CLASS__, 'details' ), 20, 3 );
 		add_filter( 'upgrader_source_selection', array( __CLASS__, 'fix_folder' ), 10, 4 );
-		add_filter( 'http_request_args', array( __CLASS__, 'auth_header' ), 10, 2 );
+		add_filter( 'http_request_args', array( __CLASS__, 'auth_header' ), 99, 2 );
 		add_action( 'upgrader_process_complete', array( __CLASS__, 'flush' ), 10, 2 );
 		add_action( 'admin_post_wkr_check_update', array( __CLASS__, 'manual_check' ) );
 	}
@@ -79,6 +79,16 @@ class WKR_Updater {
 	}
 
 	/**
+	 * GitHubi hoidla kujul omanik/nimi või tühi, kui seade on vigane.
+	 *
+	 * @return string
+	 */
+	private static function repo() {
+		$repo = trim( (string) get_option( 'wkr_update_repo', '' ), " \t\n\r/" );
+		return preg_match( '#^[\w.-]+/[\w.-]+$#', $repo ) ? $repo : '';
+	}
+
+	/**
 	 * Küsib kaugallikast uusima versiooni info.
 	 *
 	 * @param bool $force Jäta vahemälu vahele.
@@ -118,8 +128,8 @@ class WKR_Updater {
 	 * @return array|null
 	 */
 	private static function from_github() {
-		$repo = trim( (string) get_option( 'wkr_update_repo', '' ), " \t\n\r/" );
-		if ( ! preg_match( '#^[\w.-]+/[\w.-]+$#', $repo ) ) {
+		$repo = self::repo();
+		if ( '' === $repo ) {
 			return null;
 		}
 
@@ -363,24 +373,35 @@ class WKR_Updater {
 	}
 
 	/**
-	 * Privaatse hoidla puhul lisab allalaadimisele autentimise.
+	 * Privaatse hoidla puhul lisab autentimise, aga ainult selle plugina enda
+	 * hoidla päringutele. Prioriteet 99, et teise plugina lisatud võti meie
+	 * hoidla päringule ei jääks.
 	 *
 	 * @param array  $args Päringu argumendid.
 	 * @param string $url  URL.
 	 * @return array
 	 */
 	public static function auth_header( $args, $url ) {
-		$token = self::token();
-
-		if ( ! $token || 'github' !== self::source() ) {
-			return $args;
-		}
-
-		if ( strpos( $url, 'api.github.com' ) === false ) {
+		// Meie võti läheb ainult meie enda hoidlasse. Teiste pluginate päringuid
+		// (ka teiste Wonom pluginate GitHubi päringuid) me ei puuduta.
+		if ( 'github' !== self::source() || ! self::is_own_repo_url( $url ) ) {
 			return $args;
 		}
 
 		$args['headers'] = isset( $args['headers'] ) && is_array( $args['headers'] ) ? $args['headers'] : array();
+
+		// Mõni teine plugin võis lisada oma võtme: meie hoidlasse sobib ainult meie oma.
+		foreach ( array_keys( $args['headers'] ) as $name ) {
+			if ( 'authorization' === strtolower( (string) $name ) ) {
+				unset( $args['headers'][ $name ] );
+			}
+		}
+
+		$token = self::token();
+		if ( ! $token ) {
+			return $args;
+		}
+
 		$args['headers']['Authorization'] = 'Bearer ' . $token;
 		$args['headers']['User-Agent']    = 'wonom-kampaaniariba';
 
@@ -390,6 +411,34 @@ class WKR_Updater {
 		}
 
 		return $args;
+	}
+
+	/**
+	 * Kas URL on GitHubi päring selle plugina enda hoidlasse?
+	 * api.github.com/repos/{owner}/{repo}/… (väljalaske info, fail, zipball) või
+	 * codeload.github.com/{owner}/{repo}/… (kuhu zipball edasi suunab).
+	 *
+	 * @param string $url Päringu URL.
+	 * @return bool
+	 */
+	public static function is_own_repo_url( $url ) {
+		$repo = strtolower( self::repo() );
+		if ( '' === $repo ) {
+			return false;
+		}
+
+		$host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
+		$path = strtolower( (string) wp_parse_url( $url, PHP_URL_PATH ) );
+
+		if ( 'api.github.com' === $host ) {
+			return 0 === strpos( $path, '/repos/' . $repo . '/' );
+		}
+
+		if ( 'codeload.github.com' === $host ) {
+			return 0 === strpos( $path, '/' . $repo . '/' );
+		}
+
+		return false;
 	}
 
 	/**

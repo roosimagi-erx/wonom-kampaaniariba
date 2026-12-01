@@ -240,6 +240,9 @@ uuendusekraanile, kus uuendus samuti ära tehakse.
 
 == Changelog ==
 
+= 1.22.2 =
+* GitHubi võti läheb ainult selle plugina enda hoidlasse. Varem kirjutas see üle teiste Wonom pluginate võtmed ja nende „Kontrolli uuendusi kohe” ei töötanud.
+
 = 1.22.1 =
 * Prügikastist avaldatuna taastatud kampaania võtab oma endise kupongi kohe tagasi; mustandina taastatud kampaania teeb seda järgmisel salvestusel.
 

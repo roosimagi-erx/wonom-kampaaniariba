@@ -1,5 +1,15 @@
 # Muudatuste logi
 
+## 1.22.2 - 2026-12-01
+
+### Teiste Wonom pluginate uuendused töötavad jälle samal saidil
+
+Viga: Wonom kampaaniad lisas oma GitHubi võtme igale GitHubi päringule, ka teiste pluginate omadele. Kui saidil oli mitu Wonom pluginat, igaühel oma võti, kirjutas see teiste pluginate võtme üle ja nende „Kontrolli uuendusi kohe” ei leidnud privaatse hoidla väljalaset üles.
+
+- **Võti läheb nüüd ainult selle plugina enda hoidlasse** (seadetes märgitud GitHubi hoidla). Teiste pluginate päringuid Wonom kampaaniad enam ei puuduta.
+- **Kui mõni teine plugin on meie hoidla päringule oma võtme lisanud, asendatakse see meie omaga**, nii et ka kampaaniate enda uuenduste kontroll ei sõltu teistest pluginatest.
+- Seadeid muuta ei ole vaja.
+
 ## 1.22.1 - 2026-11-25
 
 ### Prügikastist taastatud kampaania saab kupongi kohe tagasi
