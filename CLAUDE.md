@@ -1,6 +1,6 @@
 # Wonom kampaaniad (wonom-kampaaniariba)
 
-Enne tööd loe läbi juhendid kaustast C:\Users\User\OneDrive - Wonom Digital OÜ\Wonom juhendid (wonom-woocommerce-plugin-alus.md, wonom-pluginad-serveri-koormuse-reeglid.md ja wonom-dev-testkeskkond.md; testid käivad alates 1.12.2026 saidil dev.emmaandtheo.ee). Need failid ei tohi sattuda reposse ega GitHubi ja neid ei tohi sellest kaustast mujale tõsta ega kopeerida.
+Enne tööd loe läbi juhendid kaustast C:\Users\User\OneDrive - Wonom Digital OÜ\Wonom juhendid (wonom-woocommerce-plugin-alus.md, wonom-pluginad-serveri-koormuse-reeglid.md ja wonom-dev-testkeskkond.md). Need failid ei tohi sattuda reposse ega GitHubi ja neid ei tohi sellest kaustast mujale tõsta ega kopeerida.
 
 ## Väljalase
 
