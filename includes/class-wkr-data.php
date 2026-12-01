@@ -212,8 +212,22 @@ class WKR_Data {
 	 * @return string
 	 */
 	private static function encode_code( $code ) {
-		$code = (string) $code;
-		return '' === $code ? '' : base64_encode( strrev( rawurlencode( $code ) ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
+		return self::encode_text( $code );
+	}
+
+	/**
+	 * Tekst kodeeritult: sama võte sooduskoodile ja tulevase kampaania ribale.
+	 *
+	 * See ei ole salastus, vaid kaitse lihtsa lugemise eest: failist teksti
+	 * otsides ega lehte roomates seda ei näe. `rawurlencode` teeb tekstist
+	 * puhta ASCII, nii et tagurpidi pööramine täpitähti ei riku.
+	 *
+	 * @param string $text Tekst või HTML.
+	 * @return string
+	 */
+	private static function encode_text( $text ) {
+		$text = (string) $text;
+		return '' === $text ? '' : base64_encode( strrev( rawurlencode( $text ) ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
 	}
 
 	/**
@@ -250,6 +264,7 @@ class WKR_Data {
 
 		$fonts = wkr_fonts();
 		$items = array();
+		$now   = time();
 
 		foreach ( self::campaigns() as $post ) {
 			$start = (int) get_post_meta( $post->ID, '_wkr_start_utc', true );
@@ -279,7 +294,26 @@ class WKR_Data {
 			}
 
 			// Sisu sõrmejälg: muudetud kampaania joonistatakse lahtisel lehel uuesti.
+			// Arvutatakse lahtise sisu pealt, nii et see ei muutu, kui tulevane
+			// kampaania algab ja tema sisu failis kodeeritud kujult lahtisele läheb.
 			$item['r'] = substr( md5( wp_json_encode( $item ) ), 0, 8 );
+
+			/*
+			 * Tulevase kampaania riba ei tohi failis olla loetav: faili võib
+			 * lugeda igaüks, ka otsingumootor ja vestlusroboti roomaja, ning
+			 * pakkumise tekst jõuaks nii avalikuks enne algust. Kogu riba HTML
+			 * läheb seepärast faili samamoodi kodeeritult nagu sooduskood.
+			 * Brauser pöörab selle tagasi alles alguse hetkel ja saab täpselt
+			 * sama HTML-i. Juba eetris oleva kampaania sisu jääb lahtiseks.
+			 */
+			if ( $start > $now ) {
+				$item['x'] = array();
+
+				foreach ( $places as $place ) {
+					$item['x'][ $place ] = self::encode_text( $item[ $place ] );
+					unset( $item[ $place ] );
+				}
+			}
 
 			$items[] = $item;
 		}

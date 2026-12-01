@@ -4,7 +4,7 @@ Tags: woocommerce, banner, campaign, coupon, promotion
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 1.22.2
+Stable tag: 1.22.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -239,6 +239,10 @@ JavaScript keelatud või midagi ei laadinud, viib sama nupp WordPressi tavalisel
 uuendusekraanile, kus uuendus samuti ära tehakse.
 
 == Changelog ==
+
+= 1.22.3 =
+* Tulevase kampaania riba (tekst, pealkiri, link) on andmefailis kodeeritult, samamoodi nagu sooduskood. Brauser pakib selle lahti alguse hetkel; riba näeb välja täpselt sama.
+* Eetris oleva kampaania sisu jääb failis lahtiseks. Seadeid muuta ega vahemälu tühjendada ei ole vaja.
 
 = 1.22.2 =
 * GitHubi võti läheb ainult selle plugina enda hoidlasse. Varem kirjutas see üle teiste Wonom pluginate võtmed ja nende „Kontrolli uuendusi kohe” ei töötanud.

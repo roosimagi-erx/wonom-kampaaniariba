@@ -89,16 +89,42 @@
 			.replace( /'/g, '&#039;' );
 	}
 
-	/** Sooduskood on andmefailis kodeeritult; siin pööratakse see tagasi. */
-	function code( campaign ) {
-		if ( ! campaign.k ) {
+	/** Pöörab andmefailis kodeeritud teksti tagasi. Vigane sisu annab tühja teksti. */
+	function decode( packed ) {
+		if ( ! packed ) {
 			return '';
 		}
 		try {
-			return decodeURIComponent( window.atob( campaign.k ).split( '' ).reverse().join( '' ) );
+			return decodeURIComponent( window.atob( packed ).split( '' ).reverse().join( '' ) );
 		} catch ( e ) {
 			return '';
 		}
+	}
+
+	/** Sooduskood on andmefailis kodeeritult; siin pööratakse see tagasi. */
+	function code( campaign ) {
+		return decode( campaign.k );
+	}
+
+	/**
+	 * Tulevase kampaania riba on andmefailis kodeeritult (campaign.x), et selle
+	 * tekst ei oleks enne algust failist loetav. Lahti pakitakse see alles siis,
+	 * kui kampaania on alanud; tulemus on täpselt sama HTML, mis eetris oleval
+	 * kampaanial failis lahtiselt seisab.
+	 */
+	function unpack( campaign ) {
+		var packed = campaign.x;
+
+		if ( packed ) {
+			[ 'top', 'bottom' ].forEach( function ( place ) {
+				if ( packed[ place ] && ! campaign[ place ] ) {
+					campaign[ place ] = decode( packed[ place ] );
+				}
+			} );
+			delete campaign.x;
+		}
+
+		return campaign;
 	}
 
 	function copy( text ) {
@@ -451,7 +477,7 @@
 		var t = now();
 
 		for ( var i = 0; i < list.length; i++ ) {
-			if ( list[ i ][ place ] && list[ i ].s <= t && t < list[ i ].e ) {
+			if ( list[ i ].s <= t && t < list[ i ].e && unpack( list[ i ] )[ place ] ) {
 				return list[ i ];
 			}
 		}
@@ -464,7 +490,7 @@
 
 		for ( var i = 0; i < list.length; i++ ) {
 			if ( String( list[ i ].id ) === String( id ) && list[ i ].s <= t && t < list[ i ].e ) {
-				return list[ i ];
+				return unpack( list[ i ] );
 			}
 		}
 		return null;

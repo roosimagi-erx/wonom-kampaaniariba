@@ -1,6 +1,6 @@
-# Koodikontroll K1–K17 — versioon 1.22.1
+# Koodikontroll K1–K17 — versioon 1.22.3
 
-Kuupäev: 25.11.2026. Kontrollitud kood: `wonom-kampaaniariba` 1.22.1 (riba andmefailist; koodil oma kehtivusaeg).
+Kuupäev: 02.12.2026. Kontrollitud kood: `wonom-kampaaniariba` 1.22.3 (riba andmefailist; koodil oma kehtivusaeg; tulevase kampaania sisu failis kodeeritult).
 
 | # | Tulemus | Selgitus |
 |---|---|---|

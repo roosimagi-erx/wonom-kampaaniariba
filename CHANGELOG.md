@@ -1,5 +1,23 @@
 # Muudatuste logi
 
+## 1.22.3 - 2026-12-02
+
+### Tulevase kampaania tekst ei ole andmefailist enam loetav
+
+Riba andmefailis on lisaks eetris olevale kampaaniale ka tulevased, et vahetus toimuks täpsel sekundil. Seni oli failis kodeeritud ainult sooduskood; tulevase kampaania tekst ja pealkiri seisid seal lahtiselt. Faili saab lugeda igaüks, ka otsingumootor või vestlusroboti roomaja, nii et pakkumise sisu võis avalikuks saada enne kampaania algust.
+
+- **Tulevase kampaania kogu riba (tekst, pealkiri, link) on failis kodeeritult**, samamoodi nagu sooduskood. Brauser pakib selle lahti alles alguse hetkel.
+- **Riba näeb välja täpselt sama.** Lahtipakitud HTML on bait-baidilt sama, mis eetris oleval kampaanial failis seisab; vahetus toimub endiselt täpsel sekundil.
+- **Eetris oleva kampaania sisu jääb failis lahtiseks**, nagu enne. Kui kampaania algab, kirjutab plugin faili järgmisel tunnisel kontrollil või salvestusel lahtisele kujule; lahtisel lehel riba selle peale uuesti ei joonistata.
+- Lehe HTML-is ei ole ühegi kampaania teksti ega koodi olnud alates versioonist 1.21.0; see ei muutunud.
+- See on kaitse lihtsa lugemise eest, mitte salastus: kes kodeeringu lahti pakib, näeb sisu ikka.
+
+Seadeid muuta ei ole vaja ja vahemälu ei ole vaja tühjendada. Kui leht oli uuenduse ajal kliendil juba lahti, näeb ta järgmist algavat kampaaniat pärast lehe värskendamist.
+
+### Uuendaja
+
+GitHubi võtme käitumine (alates 1.22.2: võti ainult selle plugina enda hoidla päringutele, võõras võti oma päringult maha) vaadati üle ja kaeti testidega. Koodi siin ei muudetud.
+
 ## 1.22.2 - 2026-12-01
 
 ### Teiste Wonom pluginate uuendused töötavad jälle samal saidil
